@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Magasin de Jeux - Tableau de Bord</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Styles supplémentaires pour le dashboard */
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .quick-action-btn {
+            background: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 15px;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-align: center;
+        }
+        
+        .quick-action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .recent-activity {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .activity-item {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            font-size: 1.5rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .stat-card h4 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .stat-card-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .stat-card-change {
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+        }
+        
+        .stat-card-change.positive {
+            color: #26de81;
+        }
+        
+        .stat-card-change.negative {
+            color: #ff6b6b;
+        }
+        
+        .loading {
+            color: #666;
+            text-align: center;
+            padding: 2rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="clouds"></div>
+    
+    <header>
+        <div class="header-content">
+            <h1>🎮 Mon Magasin de Jeux 🧸</h1>
+            <div class="subtitle">Tableau de Bord</div>
+        </div>
+    </header>
+
+    <main class="container dashboard-container">
+        <!-- Carte de bienvenue -->
+        <div class="welcome-card">
+            <h2>✨ Bienvenue ! ✨</h2>
+            <p>Le plaisir du jeu commence ici. Qualité, choix et passion du gaming réunis dans un seul magasin.</p>
+        </div>
+
+        <!-- Cartes principales -->
+        <div class="dashboard-grid">
+            <div class="dashboard-card products-card" onclick="window.location.href='produits.php'">
+                <div class="card-icon">📦</div>
+                <h3>Produits</h3>
+                <p>Gérer les jeux et jouets</p>
+                <div class="card-count" id="productsCount">0 produits</div>
+            </div>
+
+            <div class="dashboard-card clients-card" onclick="window.location.href='clients.php'">
+                <div class="card-icon">👥</div>
+                <h3>Clients</h3>
+                <p>Liste des clients</p>
+                <div class="card-count" id="clientsCount">0 clients</div>
+            </div>
+
+            <div class="dashboard-card suppliers-card" onclick="window.location.href='suppliers.php'">
+                <div class="card-icon">🚚</div>
+                <h3>Fournisseurs</h3>
+                <p>Gérer les fournisseurs</p>
+                <div class="card-count" id="suppliersCount">0 fournisseurs</div>
+            </div>
+        </div>
+
+        <!-- Statistiques détaillées -->
+        <div class="form-card">
+            <h2>📊 Statistiques du Magasin</h2>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <h4>Valeur du Stock</h4>
+                    <div class="stat-card-value" id="totalValue">0 €</div>
+                    <div class="stat-card-change positive" id="stockChange">+0%</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h4>Produits Différents</h4>
+                    <div class="stat-card-value" id="productsCountStat">0</div>
+                    <div class="stat-card-change positive" id="productsChange">+0</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h4>Clients Inscrits</h4>
+                    <div class="stat-card-value" id="clientsCountStat">0</div>
+                    <div class="stat-card-change positive" id="clientsChange">+0</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h4>Fournisseurs</h4>
+                    <div class="stat-card-value" id="suppliersCountStat">0</div>
+                    <div class="stat-card-change positive" id="suppliersChange">+0</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h4>Catégorie Populaire</h4>
+                    <div class="stat-card-value" id="topCategory">-</div>
+                    <div class="stat-card-change">Top</div>
+                </div>
+                
+                <div class="stat-card">
+                    <h4>Pays Fournisseurs</h4>
+                    <div class="stat-card-value" id="countriesCount">0</div>
+                    <div class="stat-card-change">Pays</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="form-card">
+            <h2>⚡ Actions Rapides</h2>
+            <div class="quick-actions">
+                <button class="quick-action-btn" onclick="window.location.href='produits.php'">
+                    <span>📦</span> Ajouter un produit
+                </button>
+                <button class="quick-action-btn" onclick="window.location.href='clients.php'">
+                    <span>👤</span> Ajouter un client
+                </button>
+                <button class="quick-action-btn" onclick="window.location.href='suppliers.php'">
+                    <span>🏢</span> Ajouter un fournisseur
+                </button>
+                <button class="quick-action-btn" onclick="generateReport()">
+                    <span>📊</span> Générer rapport
+                </button>
+            </div>
+        </div>
+
+        <!-- Activité récente -->
+        <div class="recent-activity">
+            <h2>📋 Activité Récente</h2>
+            <div id="recentActivity">
+                <div class="loading">Chargement des activités...</div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>🎨 Magasin de Jeux pour Enfants - 2025 © Tous droits réservés</p>
+    </footer>
+
+    <script>
+        // Variables pour stocker les statistiques
+        let previousStats = {
+            productsCount: 0,
+            clientsCount: 0,
+            suppliersCount: 0,
+            totalValue: 0
+        };
+
+        // Fonction pour charger toutes les statistiques
+        async function loadAllStats() {
+            try {
+                showLoading(true);
+                
+                // Charger les statistiques des produits
+                const productsResponse = await fetch('get_products_stats.php');
+                const productsData = await productsResponse.json();
+                
+                // Charger les statistiques des clients
+                const clientsResponse = await fetch('get_stats.php');
+                const clientsData = await clientsResponse.json();
+                
+                // Charger les statistiques des fournisseurs
+                const suppliersResponse = await fetch('get_suppliers_stats.php');
+                const suppliersData = await suppliersResponse.json();
+                
+                // Mettre à jour l'interface
+                updateDashboard(productsData, clientsData, suppliersData);
+                updateRecentActivity();
+                
+                // Stocker pour calculer les changements
+                previousStats = {
+                    productsCount: productsData.productsCount || 0,
+                    clientsCount: clientsData.clientsCount || 0,
+                    suppliersCount: suppliersData.suppliersCount || 0,
+                    totalValue: productsData.totalValue || 0
+                };
+                
+            } catch (error) {
+                console.error('Erreur de chargement:', error);
+                showError('Impossible de charger les statistiques');
+                
+                // Fallback sur localStorage
+                loadFromLocalStorage();
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Fallback sur localStorage
+        function loadFromLocalStorage() {
+            try {
+                // Produits
+                const products = JSON.parse(localStorage.getItem('products') || '[]');
+                document.getElementById('productsCount').textContent = 
+                    products.length + ' produits';
+                document.getElementById('productsCountStat').textContent = 
+                    products.length;
+                
+                // Clients
+                const clients = JSON.parse(localStorage.getItem('clients') || '[]');
+                document.getElementById('clientsCount').textContent = 
+                    clients.length + ' clients';
+                document.getElementById('clientsCountStat').textContent = 
+                    clients.length;
+                
+                // Fournisseurs
+                const suppliers = JSON.parse(localStorage.getItem('suppliers') || '[]');
+                document.getElementById('suppliersCount').textContent = 
+                    suppliers.length + ' fournisseurs';
+                document.getElementById('suppliersCountStat').textContent = 
+                    suppliers.length;
+                
+                // Valeur du stock (calculée)
+                const totalValue = products.reduce((sum, product) => 
+                    sum + (parseFloat(product.prix) || 0) * (parseInt(product.quantite) || 0), 0);
+                document.getElementById('totalValue').textContent = 
+                    totalValue.toFixed(2) + ' €';
+                    
+            } catch (e) {
+                console.error('Erreur localStorage:', e);
+            }
+        }
+        
+        // Mettre à jour le dashboard
+        function updateDashboard(productsData, clientsData, suppliersData) {
+            // Produits
+            const productsCount = productsData.productsCount || 0;
+            document.getElementById('productsCount').textContent = 
+                productsCount + ' produits';
+            document.getElementById('productsCountStat').textContent = 
+                productsCount;
+            
+            // Calculer le changement
+            const productsChange = productsCount - previousStats.productsCount;
+            document.getElementById('productsChange').textContent = 
+                (productsChange >= 0 ? '+' : '') + productsChange;
+            document.getElementById('productsChange').className = 
+                'stat-card-change ' + (productsChange >= 0 ? 'positive' : 'negative');
+            
+            // Valeur du stock
+            const totalValue = productsData.totalValue || 0;
+            document.getElementById('totalValue').textContent = 
+                totalValue.toFixed(2) + ' €';
+            
+            // Calculer le changement en pourcentage
+            const stockChange = previousStats.totalValue > 0 
+                ? ((totalValue - previousStats.totalValue) / previousStats.totalValue * 100).toFixed(1)
+                : 0;
+            document.getElementById('stockChange').textContent = 
+                (stockChange >= 0 ? '+' : '') + stockChange + '%';
+            document.getElementById('stockChange').className = 
+                'stat-card-change ' + (stockChange >= 0 ? 'positive' : 'negative');
+            
+            // Catégorie populaire
+            document.getElementById('topCategory').textContent = 
+                productsData.topCategory || '-';
+            
+            // Clients
+            const clientsCount = clientsData.clientsCount || 0;
+            document.getElementById('clientsCount').textContent = 
+                clientsCount + ' clients';
+            document.getElementById('clientsCountStat').textContent = 
+                clientsCount;
+            
+            const clientsChange = clientsCount - previousStats.clientsCount;
+            document.getElementById('clientsChange').textContent = 
+                (clientsChange >= 0 ? '+' : '') + clientsChange;
+            document.getElementById('clientsChange').className = 
+                'stat-card-change ' + (clientsChange >= 0 ? 'positive' : 'negative');
+            
+            // Fournisseurs
+            const suppliersCount = suppliersData.suppliersCount || 0;
+            document.getElementById('suppliersCount').textContent = 
+                suppliersCount + ' fournisseurs';
+            document.getElementById('suppliersCountStat').textContent = 
+                suppliersCount;
+            
+            const suppliersChange = suppliersCount - previousStats.suppliersCount;
+            document.getElementById('suppliersChange').textContent = 
+                (suppliersChange >= 0 ? '+' : '') + suppliersChange;
+            document.getElementById('suppliersChange').className = 
+                'stat-card-change ' + (suppliersChange >= 0 ? 'positive' : 'negative');
+            
+            // Pays des fournisseurs
+            document.getElementById('countriesCount').textContent = 
+                suppliersData.countriesCount || 0;
+        }
+        
+        // Mettre à jour l'activité récente
+        function updateRecentActivity() {
+            const activityContainer = document.getElementById('recentActivity');
+            
+            // Simuler des activités (dans un vrai système, cela viendrait de la base de données)
+            const activities = [
+                { icon: '📦', text: 'Nouveau produit ajouté', time: 'À l\'instant', link: 'produits.php' },
+                { icon: '👤', text: 'Nouveau client inscrit', time: 'Il y a 5 min', link: 'clients.php' },
+                { icon: '🏢', text: 'Fournisseur mis à jour', time: 'Il y a 1 heure', link: 'suppliers.php' },
+                { icon: '💰', text: 'Stock mis à jour', time: 'Il y a 2 heures', link: 'produits.php' }
+            ];
+            
+            activityContainer.innerHTML = activities.map(activity => `
+                <div class="activity-item" onclick="window.location.href='${activity.link}'" style="cursor: pointer;">
+                    <span class="activity-icon">${activity.icon}</span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: bold;">${activity.text}</div>
+                        <small style="color: #666;">${activity.time}</small>
+                    </div>
+                    <span style="color: #667eea;">→</span>
+                </div>
+            `).join('');
+        }
+        
+        // Fonction pour générer un rapport
+        function generateReport() {
+            const reportData = {
+                date: new Date().toLocaleDateString('fr-FR', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                }),
+                totalProducts: document.getElementById('productsCountStat').textContent,
+                totalClients: document.getElementById('clientsCountStat').textContent,
+                totalSuppliers: document.getElementById('suppliersCountStat').textContent,
+                stockValue: document.getElementById('totalValue').textContent,
+                topCategory: document.getElementById('topCategory').textContent,
+                countriesCount: document.getElementById('countriesCount').textContent
+            };
+            
+            const reportText = `📊 RAPPORT DU MAGASIN DE JEUX
+────────────────────
+Date: ${reportData.date}
+
+📦 PRODUITS
+• Produits différents: ${reportData.totalProducts}
+• Valeur du stock: ${reportData.stockValue}
+• Catégorie populaire: ${reportData.topCategory}
+
+👥 CLIENTS
+• Clients inscrits: ${reportData.totalClients}
+
+🏢 FOURNISSEURS
+• Fournisseurs: ${reportData.totalSuppliers}
+• Pays représentés: ${reportData.countriesCount}
+
+────────────────────
+Généré automatiquement par le système.
+© Magasin de Jeux pour Enfants - 2025`;
+            
+            // Créer un blob et télécharger
+            const blob = new Blob([reportText], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rapport-magasin-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            alert('📋 Rapport généré et téléchargé !');
+        }
+        
+        // Fonction pour afficher le chargement
+        function showLoading(show) {
+            if (show) {
+                // Afficher un indicateur de chargement discret
+                const statsGrid = document.getElementById('statsGrid');
+                if (statsGrid) {
+                    statsGrid.style.opacity = '0.5';
+                }
+            } else {
+                const statsGrid = document.getElementById('statsGrid');
+                if (statsGrid) {
+                    statsGrid.style.opacity = '1';
+                }
+            }
+        }
+        
+        // Fonction pour afficher les erreurs
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'message-box show error';
+            errorDiv.textContent = message;
+            errorDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 10000;
+                padding: 1rem;
+                border-radius: 10px;
+            `;
+            document.body.appendChild(errorDiv);
+            
+            setTimeout(() => {
+                errorDiv.remove();
+            }, 5000);
+        }
+        
+        // Initialisation au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Charger les statistiques
+            loadAllStats();
+            
+            // Vérifier les messages dans l'URL
+            checkForMessages();
+            
+            // Actualiser toutes les minutes
+            setInterval(loadAllStats, 60000);
+            
+            // Ajouter un bouton de rafraîchissement manuel
+            addRefreshButton();
+        });
+        
+        // Vérifier les messages dans l'URL
+        function checkForMessages() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const message = urlParams.get('message');
+            
+            if (message === 'success') {
+                alert('✅ Opération réussie !');
+                // Nettoyer l'URL
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+        }
+        
+        // Ajouter un bouton de rafraîchissement
+        function addRefreshButton() {
+            const refreshBtn = document.createElement('button');
+            refreshBtn.innerHTML = '🔄 Rafraîchir';
+            refreshBtn.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                background: #667eea;
+                color: white;
+                border: none;
+                padding: 10px 15px;
+                border-radius: 20px;
+                cursor: pointer;
+                box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+                z-index: 100;
+            `;
+            refreshBtn.onclick = loadAllStats;
+            document.body.appendChild(refreshBtn);
+        }
+        
+        // Fonction de navigation (pour compatibilité)
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+    </script>
+</body>
+</html>
